@@ -58,7 +58,7 @@ export function Navbar({ initials, ownerName }: NavbarProps) {
     <header className="sticky top-0 z-40 px-4 pt-4 sm:px-6 lg:px-8">
       <nav
         aria-label="Primary Navigation"
-        className="studio-glass mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl px-4 shadow-lg sm:px-5"
+        className="studio-glass relative z-40 mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl px-4 shadow-lg sm:px-5"
       >
         {/* Left: Initials Badge + Name */}
         <a
@@ -134,34 +134,41 @@ export function Navbar({ initials, ownerName }: NavbarProps) {
 
       {/* Mobile Menu Sheet */}
       {mobileOpen && (
-        <div
-          id="studio-mobile-nav"
-          className="studio-glass mx-auto mt-2 max-h-[calc(100dvh-5.5rem)] max-w-6xl overflow-y-auto rounded-2xl p-3 shadow-2xl md:hidden"
-        >
-          <ul className="space-y-1">
-            {NAV_LINKS.map((link) => {
-              const isActive = activeId === link.id;
-              return (
-                <li key={link.id}>
-                  <a
-                    href={`#${link.id}`}
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition ${
-                      isActive
-                        ? 'bg-[var(--bg-card)] text-[var(--accent)]'
-                        : 'text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60'
-                    }`}
-                  >
-                    <span>{link.label}</span>
-                    {isActive && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                    )}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 z-30 bg-black/40 backdrop-blur-[2px] md:hidden"
+          />
+          <div
+            id="studio-mobile-nav"
+            className="studio-glass relative z-40 mx-auto mt-2 max-h-[calc(100dvh-5.5rem)] max-w-6xl overflow-y-auto rounded-2xl p-3 shadow-2xl md:hidden"
+          >
+            <ul className="space-y-1">
+              {NAV_LINKS.map((link) => {
+                const isActive = activeId === link.id;
+                return (
+                  <li key={link.id}>
+                    <a
+                      href={`#${link.id}`}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition ${
+                        isActive
+                          ? 'bg-[var(--bg-card)] text-[var(--accent)]'
+                          : 'text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60'
+                      }`}
+                    >
+                      <span>{link.label}</span>
+                      {isActive && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </>
       )}
     </header>
   );

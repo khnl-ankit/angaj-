@@ -150,7 +150,6 @@ export function InterestsSection({
                           '/images/aquarium-showcase.jpg'
                         }
                         alt={activeInterest?.title || 'Freshwater planted aquarium'}
-                        loading="lazy"
                         className="h-full w-full object-cover transition duration-700 hover:scale-[1.03]"
                       />
                     </div>
