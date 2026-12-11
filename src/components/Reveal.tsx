@@ -20,7 +20,16 @@ export function Reveal({
     const el = ref.current;
     if (!el) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      const raf = window.requestAnimationFrame(() => setVisible(true));
+      return () => window.cancelAnimationFrame(raf);
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 60) {
       const raf = window.requestAnimationFrame(() => setVisible(true));
       return () => window.cancelAnimationFrame(raf);
     }
@@ -32,19 +41,29 @@ export function Reveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+      { threshold: 0.01, rootMargin: '80px 0px 80px 0px' },
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    // Safety fallback so mobile WebViews never leave content stuck invisible
+    const fallbackTimer = window.setTimeout(() => {
+      setVisible(true);
+      observer.disconnect();
+    }, 650);
+
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      observer.disconnect();
+    };
   }, []);
 
   return (
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-all duration-700 ease-out ${
-        visible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+      className={`min-w-0 transition-all duration-500 ease-out ${
+        visible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
       } ${className}`}
     >
       {children}

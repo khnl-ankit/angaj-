@@ -91,7 +91,7 @@ export function InterestsSection({
           <div className="studio-card overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-10">
             {activeTab === 'aquarium' && (
               <div className="grid items-center gap-8 lg:grid-cols-12">
-                <div className="lg:col-span-6">
+                <div className="min-w-0 lg:col-span-6">
                   <span className="font-mono-label text-[11px] uppercase tracking-[0.18em] text-[var(--accent)]">
                     Aquarium Keeping
                   </span>

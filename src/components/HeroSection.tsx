@@ -15,13 +15,13 @@ export function HeroSection({ profile, settings }: HeroSectionProps) {
   return (
     <section
       id="home"
-      className="relative flex min-h-[calc(100svh-5rem)] items-center py-14 sm:py-20"
+      className="relative flex items-center py-10 sm:py-16 lg:min-h-[calc(100svh-5rem)] lg:py-20"
     >
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         {/* Left: Studio Introduction */}
-        <div className="lg:col-span-7">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--grid-line)] bg-[var(--bg-card)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)]">
-            <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+        <div className="min-w-0 lg:col-span-7">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--grid-line)] bg-[var(--bg-card)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)]">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]" />
             <span>+2 Student · Aquarist · Explorer</span>
           </div>
 
@@ -29,7 +29,7 @@ export function HeroSection({ profile, settings }: HeroSectionProps) {
             Hey, I&apos;m {profile.full_name}
           </p>
 
-          <h1 className="font-editorial mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl lg:text-[3.75rem]">
+          <h1 className="font-editorial mt-3 break-words text-[2.2rem] font-bold leading-[1.06] tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl lg:text-[3.75rem]">
             {profile.hero_line_1}{' '}
             <span className="bg-gradient-to-r from-[var(--accent)] to-[var(--accent-indigo)] bg-clip-text text-transparent">
               {profile.hero_line_2}

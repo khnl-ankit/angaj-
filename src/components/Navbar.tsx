@@ -136,7 +136,7 @@ export function Navbar({ initials, ownerName }: NavbarProps) {
       {mobileOpen && (
         <div
           id="studio-mobile-nav"
-          className="studio-glass mx-auto mt-2 max-w-6xl rounded-2xl p-3 shadow-2xl md:hidden"
+          className="studio-glass mx-auto mt-2 max-h-[calc(100dvh-5.5rem)] max-w-6xl overflow-y-auto rounded-2xl p-3 shadow-2xl md:hidden"
         >
           <ul className="space-y-1">
             {NAV_LINKS.map((link) => {

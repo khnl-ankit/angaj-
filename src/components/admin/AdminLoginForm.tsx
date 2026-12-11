@@ -156,7 +156,7 @@ export function AdminLoginForm({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@yourdomain.com"
-                className="editorial-grid-border w-full border bg-[var(--bg-main)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="editorial-grid-border w-full border bg-[var(--bg-main)] px-3.5 py-2.5 text-base text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
               />
             </div>
 
@@ -176,7 +176,7 @@ export function AdminLoginForm({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="editorial-grid-border w-full border bg-[var(--bg-main)] py-2.5 pl-3.5 pr-11 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                  className="editorial-grid-border w-full border bg-[var(--bg-main)] py-2.5 pl-3.5 pr-11 text-base text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
                 />
                 <button
                   type="button"

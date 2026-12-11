@@ -121,34 +121,34 @@ export function AquariumShowcaseSection({
 
                     <div className="grid gap-2.5 pt-1">
                       {aq.tank_specs && (
-                        <div className="flex items-center justify-between rounded-xl border border-[var(--grid-line)] bg-[var(--bg-secondary)]/80 px-3.5 py-2.5 text-xs">
-                          <span className="flex items-center gap-2 text-[var(--text-secondary)]">
+                        <div className="flex items-start justify-between gap-3 rounded-xl border border-[var(--grid-line)] bg-[var(--bg-secondary)]/80 px-3.5 py-2.5 text-xs">
+                          <span className="flex shrink-0 items-center gap-2 text-[var(--text-secondary)]">
                             <Fish className="h-3.5 w-3.5 text-[var(--accent)]" />
                             Tank
                           </span>
-                          <span className="font-medium text-[var(--text-primary)]">
+                          <span className="min-w-0 break-words text-right font-medium text-[var(--text-primary)]">
                             {aq.tank_specs}
                           </span>
                         </div>
                       )}
                       {aq.lighting && (
-                        <div className="flex items-center justify-between rounded-xl border border-[var(--grid-line)] bg-[var(--bg-secondary)]/80 px-3.5 py-2.5 text-xs">
-                          <span className="flex items-center gap-2 text-[var(--text-secondary)]">
+                        <div className="flex items-start justify-between gap-3 rounded-xl border border-[var(--grid-line)] bg-[var(--bg-secondary)]/80 px-3.5 py-2.5 text-xs">
+                          <span className="flex shrink-0 items-center gap-2 text-[var(--text-secondary)]">
                             <SunMedium className="h-3.5 w-3.5 text-[var(--accent)]" />
                             Lighting
                           </span>
-                          <span className="font-medium text-[var(--text-primary)]">
+                          <span className="min-w-0 break-words text-right font-medium text-[var(--text-primary)]">
                             {aq.lighting}
                           </span>
                         </div>
                       )}
                       {aq.filtration && (
-                        <div className="flex items-center justify-between rounded-xl border border-[var(--grid-line)] bg-[var(--bg-secondary)]/80 px-3.5 py-2.5 text-xs">
-                          <span className="flex items-center gap-2 text-[var(--text-secondary)]">
+                        <div className="flex items-start justify-between gap-3 rounded-xl border border-[var(--grid-line)] bg-[var(--bg-secondary)]/80 px-3.5 py-2.5 text-xs">
+                          <span className="flex shrink-0 items-center gap-2 text-[var(--text-secondary)]">
                             <Droplets className="h-3.5 w-3.5 text-[var(--accent)]" />
                             Filtration
                           </span>
-                          <span className="font-medium text-[var(--text-primary)]">
+                          <span className="min-w-0 break-words text-right font-medium text-[var(--text-primary)]">
                             {aq.filtration}
                           </span>
                         </div>
