@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Clock,
   Fish,
   FolderKanban,
   Heart,
@@ -11,12 +12,13 @@ import {
   Menu,
   Moon,
   PawPrint,
+  RotateCcw,
   Settings,
   Sun,
   UserCheck,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTheme } from '@/components/ThemeProvider';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
@@ -52,6 +54,14 @@ const SIDEBAR_ITEMS: {
   { id: 'messages', label: 'Messages', icon: Mail },
 ];
 
+const IDLE_TIMEOUT_SECONDS = 5 * 60;
+
+function formatCountdown(totalSeconds: number) {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
 export function AdminDashboard({
   adminEmail,
   adminName,
@@ -63,6 +73,71 @@ export function AdminDashboard({
   const [data, setData] = useState<AdminBootstrapData | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+  const [remainingSeconds, setRemainingSeconds] = useState(IDLE_TIMEOUT_SECONDS);
+  const deadlineRef = useRef<number>(0);
+  const loggingOutRef = useRef(false);
+  const lastActivityRef = useRef<number>(0);
+
+  const performLogout = useCallback(
+    async (timedOut = false) => {
+      if (loggingOutRef.current) return;
+      loggingOutRef.current = true;
+      const supabase = createBrowserSupabaseClient();
+      if (supabase) {
+        await supabase.auth.signOut().catch(() => {});
+      }
+      router.replace(timedOut ? '/dada/login?reason=timeout' : '/dada/login');
+      router.refresh();
+    },
+    [router],
+  );
+
+  const resetIdleTimer = useCallback(() => {
+    const now = Date.now();
+    if (now - lastActivityRef.current < 800) return;
+    lastActivityRef.current = now;
+    deadlineRef.current = now + IDLE_TIMEOUT_SECONDS * 1000;
+    setRemainingSeconds(IDLE_TIMEOUT_SECONDS);
+  }, []);
+
+  useEffect(() => {
+    const now = Date.now();
+    deadlineRef.current = now + IDLE_TIMEOUT_SECONDS * 1000;
+    lastActivityRef.current = now;
+
+    const activityEvents = [
+      'pointerdown',
+      'keydown',
+      'touchstart',
+      'scroll',
+      'mousemove',
+    ] as const;
+
+    activityEvents.forEach((ev) =>
+      window.addEventListener(ev, resetIdleTimer, { passive: true }),
+    );
+
+    const intervalId = window.setInterval(() => {
+      const left = Math.max(
+        0,
+        Math.ceil((deadlineRef.current - Date.now()) / 1000),
+      );
+      setRemainingSeconds(left);
+      if (left <= 0) {
+        window.clearInterval(intervalId);
+        void performLogout(true);
+      }
+    }, 1000);
+
+    return () => {
+      window.clearInterval(intervalId);
+      activityEvents.forEach((ev) =>
+        window.removeEventListener(ev, resetIdleTimer),
+      );
+    };
+  }, [performLogout, resetIdleTimer]);
+
+  const handleLogout = () => performLogout(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -95,26 +170,19 @@ export function AdminDashboard({
     };
   }, []);
 
-  const handleLogout = async () => {
-    const supabase = createBrowserSupabaseClient();
-    if (supabase) {
-      await supabase.auth.signOut().catch(() => {});
-    }
-    router.replace('/dada/login');
-    router.refresh();
-  };
-
   const publishedPhotos =
     data?.gallery.filter((g) => g.status === 'published').length ?? 0;
   const draftPhotos =
     data?.gallery.filter((g) => g.status === 'draft').length ?? 0;
   const unreadMessages =
     data?.messages.filter((m) => !m.is_read).length ?? 0;
+  const isFinalMinute = remainingSeconds <= 60;
+  const formattedCountdown = formatCountdown(remainingSeconds);
 
   return (
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)] lg:grid lg:grid-cols-[260px_1fr]">
       {/* Mobile Top Bar */}
-      <div className="editorial-grid-border flex items-center justify-between border-b bg-[var(--bg-secondary)] px-4 py-3 lg:hidden">
+      <div className="editorial-grid-border flex items-center justify-between gap-2 border-b bg-[var(--bg-secondary)] px-4 py-3 lg:hidden">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -133,18 +201,33 @@ export function AdminDashboard({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label="Toggle theme"
-          className="editorial-grid-border border p-2"
-        >
-          {theme === 'dark' ? (
-            <Sun className="h-4 w-4 text-[var(--accent)]" />
-          ) : (
-            <Moon className="h-4 w-4 text-[var(--accent)]" />
-          )}
-        </button>
+        <div className="flex items-center gap-2">
+          <div
+            title="Auto logout after 5 minutes of inactivity"
+            aria-live="polite"
+            className={`editorial-grid-border font-mono-label inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-[11px] tabular-nums ${
+              isFinalMinute
+                ? 'border-amber-400/60 bg-amber-950/30 text-amber-300'
+                : 'bg-[var(--bg-card)] text-[var(--text-secondary)]'
+            }`}
+          >
+            <Clock className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span>{formattedCountdown}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+            className="editorial-grid-border border p-2"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-[var(--accent)]" />
+            ) : (
+              <Moon className="h-4 w-4 text-[var(--accent)]" />
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Sidebar */}
@@ -232,6 +315,42 @@ export function AdminDashboard({
 
       {/* Main Content Area */}
       <main className="p-5 sm:p-8 lg:p-10">
+        {/* Top-Right Auto-Logout Countdown Pill (Desktop) */}
+        <div className="mb-6 hidden items-center justify-end lg:flex">
+          <div
+            aria-live="polite"
+            className={`editorial-grid-border font-mono-label inline-flex items-center gap-2.5 border px-3.5 py-2 text-xs tabular-nums ${
+              isFinalMinute
+                ? 'border-amber-400/60 bg-amber-950/30 text-amber-300'
+                : 'bg-[var(--bg-card)] text-[var(--text-secondary)]'
+            }`}
+          >
+            <Clock
+              className={`h-3.5 w-3.5 ${
+                isFinalMinute ? 'text-amber-300' : 'text-[var(--accent)]'
+              }`}
+            />
+            <span>
+              Auto logout in{' '}
+              <strong className="font-semibold text-[var(--text-primary)]">
+                {formattedCountdown}
+              </strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                lastActivityRef.current = 0;
+                resetIdleTimer();
+              }}
+              title="Reset 5-minute countdown"
+              aria-label="Reset 5-minute auto-logout countdown"
+              className="editorial-grid-border ml-1 border-l pl-2.5 text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
         {loading ? (
           <div className="editorial-surface p-10 text-center text-sm text-[var(--text-secondary)]">
             Loading CMS workspace...

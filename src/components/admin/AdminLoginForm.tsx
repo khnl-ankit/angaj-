@@ -8,11 +8,13 @@ import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 interface AdminLoginFormProps {
   isConfigured: boolean;
   unauthorizedError: boolean;
+  sessionTimedOut?: boolean;
 }
 
 export function AdminLoginForm({
   isConfigured,
   unauthorizedError,
+  sessionTimedOut = false,
 }: AdminLoginFormProps) {
   const router = useRouter();
   const [mode, setMode] = useState<'login' | 'forgot'>('login');
@@ -30,13 +32,22 @@ export function AdminLoginForm({
       ? 'This account is not listed in admin_users and cannot access the CMS.'
       : '');
 
+  const displayedInfo =
+    infoMsg ||
+    (sessionTimedOut && !dismissedQueryError
+      ? 'You were automatically logged out after 5 minutes of inactivity.'
+      : '');
+
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg('');
     setInfoMsg('');
     setDismissedQueryError(true);
 
-    if (window.location.search.includes('error=unauthorized')) {
+    if (
+      window.location.search.includes('error=unauthorized') ||
+      window.location.search.includes('reason=timeout')
+    ) {
       window.history.replaceState(null, '', '/dada/login');
     }
 
@@ -184,13 +195,13 @@ export function AdminLoginForm({
           </div>
         )}
 
-        {infoMsg && (
+        {displayedInfo && (
           <div
             role="status"
             className="mb-5 flex items-start gap-2.5 border border-[var(--accent)] bg-[var(--bg-secondary)] p-3.5 text-xs text-[var(--text-primary)]"
           >
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
-            <span>{infoMsg}</span>
+            <span>{displayedInfo}</span>
           </div>
         )}
 

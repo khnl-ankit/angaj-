@@ -5,16 +5,18 @@ import { getSupabasePublicEnv } from '@/lib/supabase/env';
 async function LoginContent({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; reason?: string }>;
 }) {
   const { isConfigured } = getSupabasePublicEnv();
   const params = await searchParams;
   const unauthorizedError = params.error === 'unauthorized';
+  const sessionTimedOut = params.reason === 'timeout';
 
   return (
     <AdminLoginForm
       isConfigured={isConfigured}
       unauthorizedError={unauthorizedError}
+      sessionTimedOut={sessionTimedOut}
     />
   );
 }
@@ -22,7 +24,7 @@ async function LoginContent({
 export default function AdminLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; reason?: string }>;
 }) {
   return (
     <Suspense
