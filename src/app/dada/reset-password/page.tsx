@@ -35,7 +35,7 @@ export default function ResetPasswordPage() {
       setStatus('done');
       setMessage('Password updated. Redirecting to login...');
       window.setTimeout(() => {
-        router.replace('/admin/login');
+        router.replace('/dada/login');
         router.refresh();
       }, 1500);
     } catch (err) {

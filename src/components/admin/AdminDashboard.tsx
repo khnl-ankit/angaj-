@@ -100,7 +100,7 @@ export function AdminDashboard({
     if (supabase) {
       await supabase.auth.signOut().catch(() => {});
     }
-    router.replace('/admin/login');
+    router.replace('/dada/login');
     router.refresh();
   };
 

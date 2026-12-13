@@ -37,7 +37,7 @@ export function AdminLoginForm({
     setDismissedQueryError(true);
 
     if (window.location.search.includes('error=unauthorized')) {
-      window.history.replaceState(null, '', '/admin/login');
+      window.history.replaceState(null, '', '/dada/login');
     }
 
     const supabase = createBrowserSupabaseClient();
@@ -87,7 +87,7 @@ export function AdminLoginForm({
         return;
       }
 
-      router.replace('/admin');
+      router.replace('/dada');
       router.refresh();
     } catch (err) {
       setErrorMsg(
@@ -114,7 +114,7 @@ export function AdminLoginForm({
 
     setLoading(true);
     try {
-      const redirectTo = `${window.location.origin}/admin/reset-password`;
+      const redirectTo = `${window.location.origin}/dada/reset-password`;
       const { error } = await supabase.auth.resetPasswordForEmail(
         email.trim(),
         { redirectTo },

@@ -7,7 +7,7 @@ async function AdminGate() {
   const { adminRecord, isConfigured } = await getAuthenticatedAdmin();
 
   if (!isConfigured || !adminRecord) {
-    redirect('/admin/login');
+    redirect('/dada/login');
   }
 
   return <AdminDashboard adminEmail={adminRecord.email} adminName={adminRecord.display_name} />;

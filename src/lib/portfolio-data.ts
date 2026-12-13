@@ -28,13 +28,13 @@ const DEFAULT_PROFILE: PersonalProfile = {
   bio_intro:
     'A +2 student learning to balance quiet observation—both beside a planted aquarium and inside everyday curiosity.',
   personal_background:
-    '[Edit your personal background in /admin: share where you are growing up, what keeps you curious, and how your interests started.]',
+    '[Edit your personal background in the CMS: share where you are growing up, what keeps you curious, and how your interests started.]',
   hobbies_summary:
-    '[Edit your hobbies in /admin: freshwater fish keeping, aquarium care, caring for animals, photography, and occasional Mobile Legends matches.]',
+    '[Edit your hobbies in the CMS: freshwater fish keeping, aquarium care, caring for animals, photography, and occasional Mobile Legends matches.]',
   personality_summary:
-    '[Edit your personality note in /admin: calm, observant, detail-oriented, and always eager to learn something new.]',
+    '[Edit your personality note in the CMS: calm, observant, detail-oriented, and always eager to learn something new.]',
   ambitions_summary:
-    '[Edit your future ambitions in /admin: share what you hope to study after +2 and the creative or technical paths you want to explore.]',
+    '[Edit your future ambitions in the CMS: share what you hope to study after +2 and the creative or technical paths you want to explore.]',
   is_published: true,
 };
 
@@ -93,7 +93,7 @@ const DEFAULT_INTERESTS: InterestEntry[] = [
     description:
       'Caring for pets teaches consistency, gentle attention, and respect for every creature—from quiet fish tanks to everyday animal companions.',
     highlights: [
-      '[Add favourite animals in /admin]',
+      '[Add favourite animals in the CMS]',
       '[Share personal pet-care routines & memories]',
       '[Upload pet photography via Photo Manager]',
     ],
@@ -110,8 +110,8 @@ const DEFAULT_INTERESTS: InterestEntry[] = [
     description:
       'In spare time, Mobile Legends is a fun way to unwind with friends—enjoying quick tactical decisions, hero mechanics, and team coordination.',
     highlights: [
-      '[Favourite Heroes — editable in /admin]',
-      '[Favourite Roles or Modes — editable in /admin]',
+      '[Favourite Heroes — editable in the CMS]',
+      '[Favourite Roles or Modes — editable in the CMS]',
       '[Memorable casual matches with friends]',
     ],
     image_url: null,
@@ -141,7 +141,7 @@ const DEFAULT_AQUARIUMS: AquariumEntry[] = [
     aquascape_notes:
       'Natural river stones, driftwood hardscape, and slow-growing aquatic plants arranged for serene sightlines.',
     experience_story:
-      '[Edit this entry in /admin -> Aquarium & Fish to share your own tank photos, setup notes, and personal experiences.]',
+      '[Edit this entry in Aquarium & Fish to share your own tank photos, setup notes, and personal experiences.]',
     image_url: '/images/aquarium-showcase.jpg',
     storage_path: null,
     is_published: true,
@@ -173,7 +173,7 @@ const DEFAULT_PETS: PetEntry[] = [
     name: '[Pet Companion Name]',
     species_type: '[Animal / Pet Type]',
     description:
-      'Add a short introduction and photo for your pets from /admin -> Pet Management.',
+      'Add a short introduction and photo for your pets from Pet Management.',
     care_notes: '[Daily care habits and routine]',
     story: '[A favourite memory or story with this pet.]',
     image_url: null,
@@ -189,9 +189,9 @@ const DEFAULT_GALLERY: GalleryImage[] = [
     category_id: 'cat-aquarium',
     category: DEFAULT_CATEGORIES[1],
     title: 'Morning Light Through the Tank',
-    caption: 'Planted freshwater study · Editable in /admin',
+    caption: 'Planted freshwater study · Editable in CMS',
     description:
-      'Sample editorial frame. Upload real photographs through the private /admin Photo Manager.',
+      'Sample editorial frame. Upload real photographs through the private Photo Manager.',
     image_url: '/images/aquarium-showcase.jpg',
     storage_path: null,
     layout_span: 'wide',
@@ -205,7 +205,7 @@ const DEFAULT_GALLERY: GalleryImage[] = [
     title: 'Portrait Frame Placeholder',
     caption: 'Personal study · Replace with your own photograph',
     description:
-      'Upload personal portraits, nature walks, pet photos, or aquarium close-ups from /admin.',
+      'Upload personal portraits, nature walks, pet photos, or aquarium close-ups from the Photo Manager.',
     image_url: '/images/portrait-placeholder.jpg',
     storage_path: null,
     layout_span: 'standard',

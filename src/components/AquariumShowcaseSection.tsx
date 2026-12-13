@@ -97,7 +97,7 @@ export function AquariumShowcaseSection({
                       </button>
                     ) : (
                       <div className="flex aspect-[16/10] items-center justify-center rounded-2xl border border-[var(--grid-line)] bg-[var(--bg-secondary)] text-sm text-[var(--text-secondary)]">
-                        Upload aquarium photography via /admin
+                        Aquarium photograph pending upload
                       </div>
                     )}
                   </div>

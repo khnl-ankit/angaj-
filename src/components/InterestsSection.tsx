@@ -213,7 +213,7 @@ export function InterestsSection({
                   </div>
                 ) : (
                   <p className="text-sm text-[var(--text-secondary)]">
-                    Add pet profiles, care stories, and photos from `/admin`.
+                    Pet profiles, care stories, and photos can be managed via the private CMS.
                   </p>
                 )}
               </div>

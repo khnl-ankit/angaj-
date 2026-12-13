@@ -16,7 +16,7 @@ function redirectWithCookies(
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (!pathname.startsWith('/admin') && !pathname.startsWith('/api/admin')) {
+  if (!pathname.startsWith('/dada') && !pathname.startsWith('/api/admin')) {
     return NextResponse.next();
   }
 
@@ -28,8 +28,8 @@ export async function proxy(request: NextRequest) {
         { status: 503 },
       );
     }
-    if (pathname !== '/admin/login') {
-      return NextResponse.redirect(new URL('/admin/login', request.url));
+    if (pathname !== '/dada/login') {
+      return NextResponse.redirect(new URL('/dada/login', request.url));
     }
     return NextResponse.next();
   }
@@ -60,7 +60,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const isPublicAdminRoute =
-    pathname === '/admin/login' || pathname === '/admin/reset-password';
+    pathname === '/dada/login' || pathname === '/dada/reset-password';
 
   if (!user) {
     if (pathname.startsWith('/api/admin')) {
@@ -68,7 +68,7 @@ export async function proxy(request: NextRequest) {
     }
     if (!isPublicAdminRoute) {
       return redirectWithCookies(
-        new URL('/admin/login', request.url),
+        new URL('/dada/login', request.url),
         response,
       );
     }
@@ -87,20 +87,20 @@ export async function proxy(request: NextRequest) {
     }
     if (!isPublicAdminRoute) {
       return redirectWithCookies(
-        new URL('/admin/login?error=unauthorized', request.url),
+        new URL('/dada/login?error=unauthorized', request.url),
         response,
       );
     }
     return response;
   }
 
-  if (pathname === '/admin/login') {
-    return redirectWithCookies(new URL('/admin', request.url), response);
+  if (pathname === '/dada/login') {
+    return redirectWithCookies(new URL('/dada', request.url), response);
   }
 
   return response;
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/admin/:path*'],
+  matcher: ['/dada/:path*', '/api/admin/:path*'],
 };
