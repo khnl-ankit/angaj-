@@ -68,18 +68,25 @@ export function AdminDashboard({
     let cancelled = false;
     async function load() {
       setLoading(true);
-      const res = await fetch('/api/admin/bootstrap', { cache: 'no-store' });
-      if (!res.ok) {
+      try {
+        const res = await fetch('/api/admin/bootstrap', { cache: 'no-store' });
+        if (!res.ok) {
+          if (!cancelled) {
+            setErrorMsg('Failed to load administrator data.');
+            setLoading(false);
+          }
+          return;
+        }
+        const json = (await res.json()) as AdminBootstrapData;
         if (!cancelled) {
-          setErrorMsg('Failed to load administrator data.');
+          setData(json);
           setLoading(false);
         }
-        return;
-      }
-      const json = (await res.json()) as AdminBootstrapData;
-      if (!cancelled) {
-        setData(json);
-        setLoading(false);
+      } catch {
+        if (!cancelled) {
+          setErrorMsg('Network error while loading administrator data.');
+          setLoading(false);
+        }
       }
     }
     load();
@@ -91,9 +98,9 @@ export function AdminDashboard({
   const handleLogout = async () => {
     const supabase = createBrowserSupabaseClient();
     if (supabase) {
-      await supabase.auth.signOut();
+      await supabase.auth.signOut().catch(() => {});
     }
-    router.push('/admin/login');
+    router.replace('/admin/login');
     router.refresh();
   };
 

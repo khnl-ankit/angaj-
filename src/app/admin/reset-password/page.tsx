@@ -24,16 +24,26 @@ export default function ResetPasswordPage() {
     }
 
     setStatus('saving');
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) {
-      setStatus('error');
-      setMessage(error.message);
-      return;
-    }
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        setStatus('error');
+        setMessage(error.message);
+        return;
+      }
 
-    setStatus('done');
-    setMessage('Password updated. Redirecting to login...');
-    window.setTimeout(() => router.push('/admin/login'), 1500);
+      setStatus('done');
+      setMessage('Password updated. Redirecting to login...');
+      window.setTimeout(() => {
+        router.replace('/admin/login');
+        router.refresh();
+      }, 1500);
+    } catch (err) {
+      setStatus('error');
+      setMessage(
+        err instanceof Error ? err.message : 'Could not update password.',
+      );
+    }
   };
 
   return (

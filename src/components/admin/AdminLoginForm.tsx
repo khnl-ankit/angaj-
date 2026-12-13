@@ -20,17 +20,25 @@ export function AdminLoginForm({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState(
-    unauthorizedError
-      ? 'This account is not listed in admin_users and cannot access the CMS.'
-      : '',
-  );
+  const [errorMsg, setErrorMsg] = useState('');
+  const [dismissedQueryError, setDismissedQueryError] = useState(false);
   const [infoMsg, setInfoMsg] = useState('');
+
+  const displayedError =
+    errorMsg ||
+    (unauthorizedError && !dismissedQueryError
+      ? 'This account is not listed in admin_users and cannot access the CMS.'
+      : '');
 
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg('');
     setInfoMsg('');
+    setDismissedQueryError(true);
+
+    if (window.location.search.includes('error=unauthorized')) {
+      window.history.replaceState(null, '', '/admin/login');
+    }
 
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
@@ -41,25 +49,62 @@ export function AdminLoginForm({
     }
 
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    if (error) {
+      if (error) {
+        setErrorMsg(error.message);
+        return;
+      }
+
+      if (!data.user) {
+        setErrorMsg('Sign-in did not return an active user session. Please try again.');
+        return;
+      }
+
+      const { data: adminRow, error: adminErr } = await supabase
+        .from('admin_users')
+        .select('id')
+        .eq('user_id', data.user.id)
+        .maybeSingle();
+
+      if (adminErr) {
+        await supabase.auth.signOut().catch(() => {});
+        setErrorMsg(
+          `Signed in, but administrator verification failed: ${adminErr.message}`,
+        );
+        return;
+      }
+
+      if (!adminRow) {
+        await supabase.auth.signOut().catch(() => {});
+        setErrorMsg(
+          'This account is not listed in admin_users and cannot access the CMS.',
+        );
+        return;
+      }
+
+      router.replace('/admin');
+      router.refresh();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'Unexpected network error while signing in. Please try again.',
+      );
+    } finally {
       setLoading(false);
-      setErrorMsg(error.message);
-      return;
     }
-
-    router.push('/admin');
-    router.refresh();
   };
 
   const handleForgotPassword = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg('');
     setInfoMsg('');
+    setDismissedQueryError(true);
 
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
@@ -68,20 +113,30 @@ export function AdminLoginForm({
     }
 
     setLoading(true);
-    const redirectTo = `${window.location.origin}/admin/reset-password`;
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo,
-    });
-    setLoading(false);
+    try {
+      const redirectTo = `${window.location.origin}/admin/reset-password`;
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        email.trim(),
+        { redirectTo },
+      );
 
-    if (error) {
-      setErrorMsg(error.message);
-      return;
+      if (error) {
+        setErrorMsg(error.message);
+        return;
+      }
+
+      setInfoMsg(
+        'If an administrator account exists for that email, a password reset link has been sent.',
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'Unable to send reset link. Please try again.',
+      );
+    } finally {
+      setLoading(false);
     }
-
-    setInfoMsg(
-      'If an administrator account exists for that email, a password reset link has been sent.',
-    );
   };
 
   return (
@@ -119,13 +174,13 @@ export function AdminLoginForm({
           </div>
         )}
 
-        {errorMsg && (
+        {displayedError && (
           <div
             role="alert"
             className="mb-5 flex items-start gap-2.5 border border-rose-500/40 bg-rose-950/30 p-3.5 text-xs text-rose-200"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-            <span>{errorMsg}</span>
+            <span>{displayedError}</span>
           </div>
         )}
 
@@ -208,6 +263,7 @@ export function AdminLoginForm({
                   setMode('forgot');
                   setErrorMsg('');
                   setInfoMsg('');
+                  setDismissedQueryError(true);
                 }}
                 className="font-mono-label text-[11px] uppercase tracking-wider text-[var(--accent)] hover:underline"
               >
@@ -231,7 +287,7 @@ export function AdminLoginForm({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@yourdomain.com"
-                className="editorial-grid-border w-full border bg-[var(--bg-main)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="editorial-grid-border w-full border bg-[var(--bg-main)] px-3.5 py-2.5 text-base text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
               />
             </div>
 
