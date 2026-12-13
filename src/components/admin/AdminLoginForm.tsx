@@ -35,7 +35,7 @@ export function AdminLoginForm({
   const displayedInfo =
     infoMsg ||
     (sessionTimedOut && !dismissedQueryError
-      ? 'You were automatically logged out after 5 minutes of inactivity.'
+      ? 'You were automatically logged out after 1 minute of inactivity.'
       : '');
 
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {

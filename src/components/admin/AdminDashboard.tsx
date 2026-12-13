@@ -54,7 +54,7 @@ const SIDEBAR_ITEMS: {
   { id: 'messages', label: 'Messages', icon: Mail },
 ];
 
-const IDLE_TIMEOUT_SECONDS = 5 * 60;
+const IDLE_TIMEOUT_SECONDS = 60; // 1 minute
 
 function formatCountdown(totalSeconds: number) {
   const mins = Math.floor(totalSeconds / 60);
@@ -176,7 +176,7 @@ export function AdminDashboard({
     data?.gallery.filter((g) => g.status === 'draft').length ?? 0;
   const unreadMessages =
     data?.messages.filter((m) => !m.is_read).length ?? 0;
-  const isFinalMinute = remainingSeconds <= 60;
+  const isFinalMinute = remainingSeconds <= 15;
   const formattedCountdown = formatCountdown(remainingSeconds);
 
   return (
@@ -203,7 +203,7 @@ export function AdminDashboard({
 
         <div className="flex items-center gap-2">
           <div
-            title="Auto logout after 5 minutes of inactivity"
+            title="Auto logout after 1 minute of inactivity"
             aria-live="polite"
             className={`editorial-grid-border font-mono-label inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-[11px] tabular-nums ${
               isFinalMinute
@@ -342,8 +342,8 @@ export function AdminDashboard({
                 lastActivityRef.current = 0;
                 resetIdleTimer();
               }}
-              title="Reset 5-minute countdown"
-              aria-label="Reset 5-minute auto-logout countdown"
+              title="Reset 1-minute countdown"
+              aria-label="Reset 1-minute auto-logout countdown"
               className="editorial-grid-border ml-1 border-l pl-2.5 text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
